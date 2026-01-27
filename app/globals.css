@@ -469,7 +469,7 @@ body {
 }
 
 .internship-value {
-  font-size: 3rem;
+  font-size: 3.5rem;
   font-weight: 800;
   line-height: 1;
   background: linear-gradient(135deg, var(--accent-green), var(--accent-cyan));
