@@ -17,7 +17,19 @@ export default function Home() {
     minutes: 0,
     seconds: 0,
   });
-  const [internshipDays, setInternshipDays] = useState<number>(0);
+  /* eslint-disable @typescript-eslint/no-unused-vars */
+  const [internshipDays, setInternshipDays] = useState<{
+    days: number;
+    hours: number;
+    minutes: number;
+    seconds: number;
+  }>({
+    days: 0,
+    hours: 0,
+    minutes: 0,
+    seconds: 0,
+  });
+  /* eslint-enable @typescript-eslint/no-unused-vars */
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -71,32 +83,56 @@ export default function Home() {
 
     const calculateInternshipDays = () => {
       const now = new Date();
-      // Internship ends on July 13, 2026
-      const endDate = new Date("2026-07-13T00:00:00");
 
-      let count = 0;
+      // Internship ends on July 13, 2026 at 17:00:00
+      const endDate = new Date("2026-07-13T17:00:00");
+
+      let weekdayCount = 0;
       let currentDate = new Date(now);
 
+      // Calculate remaining Weekdays
       // Reset time for accurate day calculation
       currentDate.setHours(0, 0, 0, 0);
+      const endDay = new Date(endDate);
+      endDay.setHours(0, 0, 0, 0);
 
-      // Loop until we reach the end date
-      while (currentDate < endDate) {
-        // Move to next day
-        currentDate.setDate(currentDate.getDate() + 1);
-
-        // Check if it's a weekday (Monday=1, ..., Friday=5)
-        const day = currentDate.getDay();
-        if (day !== 0 && day !== 6) { // 0 is Sunday, 6 is Saturday
-          count++;
+      const tempDate = new Date(currentDate);
+      while (tempDate < endDay) {
+        tempDate.setDate(tempDate.getDate() + 1);
+        const day = tempDate.getDay();
+        if (day !== 0 && day !== 6) {
+          weekdayCount++;
         }
       }
-      setInternshipDays(count);
+
+      // Calculate exact remaining time (Total duration)
+      const totalDiff = endDate.getTime() - now.getTime();
+
+      // We use the total diff for H/M/S to keep it continuous
+      // But we use the weekdayCount for the "Days" display
+
+      if (totalDiff > 0) {
+        const hours = Math.floor((totalDiff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((totalDiff % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((totalDiff % (1000 * 60)) / 1000);
+
+        setInternshipDays({
+          days: weekdayCount,
+          hours: hours,
+          minutes: minutes,
+          seconds: seconds
+        });
+      } else {
+        setInternshipDays({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+      }
     };
 
     calculateTime();
     calculateInternshipDays();
-    const interval = setInterval(calculateTime, 1000);
+    const interval = setInterval(() => {
+      calculateTime();
+      calculateInternshipDays();
+    }, 1000);
 
     return () => clearInterval(interval);
   }, []);
@@ -189,12 +225,31 @@ export default function Home() {
         {/* Internship Countdown Section */}
         <div className="internship-section">
           <div className="divider"></div>
-          <p className="internship-title">🎓 Sisa Hari Magang</p>
-          <div className="internship-counter">
-            <span className="internship-value">{internshipDays}</span>
-            <span className="internship-label">Hari Kerja (Weekdays)</span>
+          <p className="internship-title">🎓 Sisa Waktu Magang</p>
+
+          <div className="internship-countdown-grid">
+            <div className="internship-block">
+              <span className="internship-value">{internshipDays.days}</span>
+              <span className="internship-label">Hari Kerja</span>
+            </div>
+
+            <div className="internship-block">
+              <span className="internship-value small">{formatTime(internshipDays.hours)}</span>
+              <span className="internship-label">Jam</span>
+            </div>
+
+            <div className="internship-block">
+              <span className="internship-value small">{formatTime(internshipDays.minutes)}</span>
+              <span className="internship-label">Menit</span>
+            </div>
+
+            <div className="internship-block">
+              <span className="internship-value small">{formatTime(internshipDays.seconds)}</span>
+              <span className="internship-label">Detik</span>
+            </div>
           </div>
-          <p className="internship-date">Sampai 13 Juli 2026</p>
+
+          <p className="internship-date">Sampai 13 Juli 2026 (17:00 WIB)</p>
         </div>
       </div>
     </main>
