@@ -17,6 +17,7 @@ export default function Home() {
     minutes: 0,
     seconds: 0,
   });
+  const [internshipDays, setInternshipDays] = useState<number>(0);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -68,7 +69,33 @@ export default function Home() {
       }
     };
 
+    const calculateInternshipDays = () => {
+      const now = new Date();
+      // Internship ends on July 13, 2026
+      const endDate = new Date("2026-07-13T00:00:00");
+
+      let count = 0;
+      let currentDate = new Date(now);
+
+      // Reset time for accurate day calculation
+      currentDate.setHours(0, 0, 0, 0);
+
+      // Loop until we reach the end date
+      while (currentDate < endDate) {
+        // Move to next day
+        currentDate.setDate(currentDate.getDate() + 1);
+
+        // Check if it's a weekday (Monday=1, ..., Friday=5)
+        const day = currentDate.getDay();
+        if (day !== 0 && day !== 6) { // 0 is Sunday, 6 is Saturday
+          count++;
+        }
+      }
+      setInternshipDays(count);
+    };
+
     calculateTime();
+    calculateInternshipDays();
     const interval = setInterval(calculateTime, 1000);
 
     return () => clearInterval(interval);
@@ -158,6 +185,17 @@ export default function Home() {
             </div>
           </>
         )}
+
+        {/* Internship Countdown Section */}
+        <div className="internship-section">
+          <div className="divider"></div>
+          <p className="internship-title">🎓 Sisa Hari Magang</p>
+          <div className="internship-counter">
+            <span className="internship-value">{internshipDays}</span>
+            <span className="internship-label">Hari Kerja (Weekdays)</span>
+          </div>
+          <p className="internship-date">Sampai 13 Juli 2026</p>
+        </div>
       </div>
     </main>
   );
